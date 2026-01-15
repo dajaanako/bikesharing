@@ -11,7 +11,6 @@ import joblib
 from datetime import datetime
 
 # Konfiguration API-Schlüssel und Modellpfad
-API_KEY = "3cf13cd231b1ce549ad1e116895bff37"
 MODEL_PATH = "../models/bikesharing_model_opt.pkl"
 
 # Modell laden (einmalig beim Start)
