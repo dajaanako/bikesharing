@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahrradverleih Dashboard - Washington D.C.</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .controls-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .slider-container {
+            position: relative;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        .value-display {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 60px;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            background-color: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #e9ecef;
+            color: #555;
+        }
+
+        .btn-reset:hover {
+            background: #dee2e6;
+        }
+
+        .results-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+            padding: 20px;
+        }
+
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+
+            .result-value {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fahrradverleih Dashboard</h1>
+        <p class="subtitle">Washington D.C. - Vorhersage mit Machine Learning</p>
+
+        <div class="controls-section">
+            <div class="control-grid">
+                <div class="control-group">
+                    <label>
+                        Temperatur (°C)
+                        <span class="value-display" id="tempDisplay">20</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="temperature" min="0" max="40" value="20" step="0.5">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Luftfeuchtigkeit (%)
+                        <span class="value-display" id="humidityDisplay">50</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="humidity" min="0" max="100" value="50" step="1">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Windgeschwindigkeit (km/h)
+                        <span class="value-display" id="windDisplay">15</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="windspeed" min="0" max="50" value="15" step="0.5">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="weather">Wetterbedingung</label>
+                    <select id="weather">
+                        <option value="Klar">Klar</option>
+                        <option value="Leicht bewölkt">Leicht bewölkt</option>
+                        <option value="Leichter Regen/Schnee">Leichter Regen/Schnee</option>
+                        <option value="Starker Regen">Starker Regen</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Tageszeit (Stunde)
+                        <span class="value-display" id="hourDisplay">12</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="hour" min="0" max="23" value="12" step="1">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Monat
+                        <span class="value-display" id="monthDisplay">6</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="month" min="1" max="12" value="6" step="1">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="workingday">Arbeitstag</label>
+                    <select id="workingday">
+                        <option value="Ja">Ja</option>
+                        <option value="Nein">Nein</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="holiday">Feiertag</label>
+                    <select id="holiday">
+                        <option value="Nein">Nein</option>
+                        <option value="Ja">Ja</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-predict" onclick="makePrediction()">Vorhersage berechnen</button>
+                <button class="btn-reset" onclick="resetControls()">Zurücksetzen</button>
+            </div>
+        </div>
+
+        <div id="errorContainer"></div>
+
+        <div class="results-section">
+            <div class="result-card">
+                <div class="result-label">Geschätzte Ausleihen</div>
+                <div class="result-value" id="totalPrediction">-</div>
+            </div>
+            <div class="result-card">
+                <div class="result-label">Registrierte Nutzer</div>
+                <div class="result-value" id="registeredPrediction">-</div>
+            </div>
+            <div class="result-card">
+                <div class="result-label">Gelegentliche Nutzer</div>
+                <div class="result-value" id="casualPrediction">-</div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-title">Vorhersage über 24 Stunden</div>
+                <canvas id="hourlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let hourlyChart = null;
+
+        // Update display values when sliders change
+        document.getElementById('temperature').addEventListener('input', function() {
+            document.getElementById('tempDisplay').textContent = this.value;
+        });
+
+        document.getElementById('humidity').addEventListener('input', function() {
+            document.getElementById('humidityDisplay').textContent = this.value;
+        });
+
+        document.getElementById('windspeed').addEventListener('input', function() {
+            document.getElementById('windDisplay').textContent = this.value;
+        });
+
+        document.getElementById('hour').addEventListener('input', function() {
+            document.getElementById('hourDisplay').textContent = this.value;
+        });
+
+        document.getElementById('month').addEventListener('input', function() {
+            document.getElementById('monthDisplay').textContent = this.value;
+        });
+
+        async function makePrediction() {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.innerHTML = '';
+
+            // Sammle Eingabewerte
+            const data = {
+                temp: parseFloat(document.getElementById('temperature').value),
+                humidity: parseFloat(document.getElementById('humidity').value),
+                windspeed: parseFloat(document.getElementById('windspeed').value),
+                weather: document.getElementById('weather').value,
+                hour: parseInt(document.getElementById('hour').value),
+                month: parseInt(document.getElementById('month').value),
+                workingday: document.getElementById('workingday').value,
+                holiday: document.getElementById('holiday').value
+            };
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Vorhersage fehlgeschlagen');
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Update result cards
+                    document.getElementById('totalPrediction').textContent = result.prediction.toLocaleString('de-DE');
+                    document.getElementById('registeredPrediction').textContent = result.registered.toLocaleString('de-DE');
+                    document.getElementById('casualPrediction').textContent = result.casual.toLocaleString('de-DE');
+
+                    // Update hourly chart
+                    updateHourlyChart(result.hourly_predictions, parseInt(data.hour));
+                } else {
+                    throw new Error(result.error || 'Unbekannter Fehler');
+                }
+            } catch (error) {
+                errorContainer.innerHTML = `<div class="error">Fehler: ${error.message}</div>`;
+                console.error('Error:', error);
+            }
+        }
+
+        function updateHourlyChart(predictions, currentHour) {
+            const ctx = document.getElementById('hourlyChart').getContext('2d');
+            const hours = Array.from({length: 24}, (_, i) => `${i}:00`);
+
+            if (hourlyChart) {
+                hourlyChart.destroy();
+            }
+
+            hourlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: hours,
+                    datasets: [{
+                        label: 'Geschätzte Ausleihen',
+                        data: predictions,
+                        backgroundColor: function(context) {
+                            const index = context.dataIndex;
+                            return index === currentHour ? '#ff6b6b' : '#667eea';
+                        },
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 800,
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetControls() {
+            document.getElementById('temperature').value = 20;
+            document.getElementById('humidity').value = 50;
+            document.getElementById('windspeed').value = 15;
+            document.getElementById('weather').value = 'Klar';
+            document.getElementById('hour').value = 12;
+            document.getElementById('month').value = 6;
+            document.getElementById('workingday').value = 'Ja';
+            document.getElementById('holiday').value = 'Nein';
+
+            document.getElementById('tempDisplay').textContent = '20';
+            document.getElementById('humidityDisplay').textContent = '50';
+            document.getElementById('windDisplay').textContent = '15';
+            document.getElementById('hourDisplay').textContent = '12';
+            document.getElementById('monthDisplay').textContent = '6';
+
+            document.getElementById('totalPrediction').textContent = '-';
+            document.getElementById('registeredPrediction').textContent = '-';
+            document.getElementById('casualPrediction').textContent = '-';
+
+            document.getElementById('errorContainer').innerHTML = '';
+
+            if (hourlyChart) {
+                hourlyChart.destroy();
+                hourlyChart = null;
+            }
+        }
+
+        // Initial prediction on page load
+        window.addEventListener('load', function() {
+            makePrediction();
+        });
+    </script>
+</body>
+</html>
